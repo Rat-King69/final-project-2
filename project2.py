@@ -14,6 +14,28 @@ CONTROL_FOLDER = "C:/Users/Jason Hollander/Documents/maya/2026/scripts/controls"
 #setup te gui when now that im ready to connect everything with there respective buttons and command 
 #get a list form the specified control folder so i can save out controls and then load them in through selection
 
+def maya_main_window():
+    ptr = omui.MQtUtil.mainWindow()
+    return wrapInstance(int(ptr), QtWidgets.QWidget)
+
+
+class ControlWindow(QtWidgets.QDialog):
+    def __init__(self, parent=maya_main_window()):
+        super().__init__(parent)
+        self.setWindowTitle("Controls")
+
+        save_button = QtWidgets.QPushButton("Save")
+        load_button = QtWidgets.QPushButton("Load")
+
+        save_button.clicked.connect(lambda: save_control())
+        load_button.clicked.connect(lambda: load_control("nurbsCircle1"))
+
+        layout = QtWidgets.QHBoxLayout(self)
+        layout.addWidget(save_button)
+        layout.addWidget(load_button)
+
+
+    
 def save_control(name=None):
     sel = cmds.ls(selection=True)[0]
     shapes = cmds.listRelatives(sel, shapes=True, type="nurbsCurve")
@@ -62,7 +84,5 @@ def load_control(name):
 
 
 # loads nurbsCircle1.json from the controls folder:
-load_control("nurbsCircle1")
-
-save_control()
-
+window = ControlWindow()
+window.show()
